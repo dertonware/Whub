@@ -304,16 +304,27 @@
       margin-bottom: 14px;
     }
     .stat-card {
+      position: relative;
       text-align: left;
-      padding: 16px 18px;
+      padding: 18px 20px;
       border-radius: 16px;
       background: rgba(14, 14, 18, 0.85);
       border: 1px solid var(--line);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      overflow: hidden;
+      transition: border-color 0.35s ease, transform 0.25s ease, box-shadow 0.45s ease, background 0.35s ease;
     }
     .stat-card:hover {
       border-color: var(--line-strong);
       transform: translateY(-2px);
+    }
+    .stat-card.updated {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(24, 24, 31, 0.96);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+    }
+    .stat-card.updated-online {
+      border-color: rgba(74, 222, 128, 0.55);
+      box-shadow: 0 0 28px rgba(74, 222, 128, 0.14);
     }
     .stat-kicker {
       display: flex;
@@ -324,7 +335,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .live-dot {
       width: 7px;
@@ -335,18 +346,119 @@
       flex-shrink: 0;
     }
     .stat-val {
+      display: inline-block;
       font-family: var(--mono);
-      font-size: clamp(22px, 2.5vw, 30px);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(24px, 2.7vw, 34px);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--text);
-      line-height: 1.1;
-      margin-bottom: 4px;
+      line-height: 1.05;
+      transform-origin: left center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
     }
-    .stat-sub {
-      font-size: 11.5px;
-      color: var(--dim);
+    .stat-val.bump {
+      transform: translateY(-2px) scale(1.06);
+      color: #ffffff;
     }
+    .games-search-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .search-field {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      min-block-size: 46px;
+      padding: 11px 42px 11px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(14, 14, 18, 0.9);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: max(1rem, 15px);
+      line-height: 1.3;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--dim); }
+    .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .search-input:focus-visible {
+      outline: 2px solid rgba(255,255,255,0.65);
+      outline-offset: 2px;
+      border-color: var(--line-strong);
+      background: rgba(18, 18, 24, 0.98);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .search-clear[hidden] { display: none; }
+    .search-clear:hover { background: rgba(255,255,255,0.14); color: var(--text); }
+    .search-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.025);
+    }
+    .games-empty {
+      grid-column: 1 / -1;
+      padding: 44px 24px;
+      border-radius: 20px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(14, 14, 18, 0.72);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .games-empty[hidden] { display: none; }
+    .games-empty h3 { font-size: 20px; font-weight: 700; }
+    .games-empty p { font-size: 14px; color: var(--muted); }
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+    .game-card[hidden] { display: none; }
     .btn-ghost {
       display: inline-flex;
       align-items: center;
@@ -678,11 +790,16 @@
         0%, 100% { transform: translateY(0); opacity: 0.5; }
         50% { transform: translateY(7px); opacity: 1; }
       }
+      @keyframes livePulse {
+        0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px rgba(74, 222, 128, 0.8); }
+        50% { transform: scale(1.25); opacity: 0.72; box-shadow: 0 0 14px rgba(74, 222, 128, 1); }
+      }
 
       .logo-shell { animation: floatLogo 4.6s ease-in-out infinite; }
       .logo-ring { animation: pulseRing 3.6s ease-in-out infinite; }
       .loader-card::after { animation: shimmer 4.5s ease-in-out infinite; }
       .scroll-line { animation: scrollBounce 2.2s ease-in-out infinite; }
+      .live-dot { animation: livePulse 2.1s ease-in-out infinite; }
 
       .hero-stagger {
         opacity: 0;
@@ -798,25 +915,21 @@
         </div>
 
         <div class="stats-strip hero-stagger d6" aria-label="Live Whub Statistics">
-          <div class="stat-card">
+          <div class="stat-card" data-stat="online">
             <div class="stat-kicker"><span class="live-dot"></span><span>Online Now</span></div>
             <div class="stat-val" id="statOnline">-</div>
-            <div class="stat-sub">Active in Whub</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card" data-stat="execs">
             <div class="stat-kicker"><span>Total Executions</span></div>
-            <div class="stat-val" id="statExecs">181+</div>
-            <div class="stat-sub">181 Jnkie + live runs</div>
+            <div class="stat-val" id="statExecs">181</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card" data-stat="users">
             <div class="stat-kicker"><span>Total Users</span></div>
-            <div class="stat-val" id="statUsers">250+</div>
-            <div class="stat-sub">Unique hub accounts</div>
+            <div class="stat-val" id="statUsers">250</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card" data-stat="visitors">
             <div class="stat-kicker"><span>Visitors</span></div>
-            <div class="stat-val" id="statVisitors">845+</div>
-            <div class="stat-sub">Jnkie + web traffic</div>
+            <div class="stat-val" id="statVisitors">845</div>
           </div>
         </div>
       </div>
@@ -837,7 +950,17 @@
           <p class="sec-sub">Universal works everywhere by default. Dedicated games auto-detect inside the Whub launcher.</p>
         </div>
 
-        <div class="games-grid">
+        <search class="games-search-bar">
+          <form class="search-field" id="gameSearchForm" role="search">
+            <label for="gameSearchInput" class="visually-hidden">Search supported games</label>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="search-input" id="gameSearchInput" name="q" type="search" placeholder="Search place, PlaceId, or feature..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+            <button class="search-clear" id="gameSearchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+          </form>
+          <span class="search-count" id="gameSearchCount" aria-live="polite">3 games</span>
+        </search>
+
+        <div class="games-grid" id="gamesGrid">
           <!-- #1 UNIVERSAL (First) -->
           <article class="game-card featured reveal tilt-card">
             <div class="card-glare"></div>
@@ -933,7 +1056,7 @@
           </article>
 
           <!-- #3 NEXT GAME PLACEHOLDER -->
-          <article class="game-card soon reveal">
+          <article class="game-card soon reveal" id="soonCard">
             <div class="soon-inner">
               <span class="pill">Coming Soon</span>
               <h3 class="game-title" style="font-size:24px;">More Games Next</h3>
@@ -941,6 +1064,12 @@
               <a class="btn-sm-white" href="https://t.me/WhubRoblox" target="_blank" rel="noopener noreferrer">Join t.me/WhubRoblox &nearr;</a>
             </div>
           </article>
+
+          <div class="games-empty" id="gamesEmpty" hidden>
+            <h3>No matching places found</h3>
+            <p>Try searching by game name, Place ID, or feature tag.</p>
+            <button class="btn-sm-white" id="gamesResetBtn" type="button">Reset Search</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1087,20 +1216,107 @@
       document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
     }
 
-    // Live Whub Telemetry (Abacus live counters + Jnkie verified baseline)
+    // Supported Games Search
+    (function initGameSearch() {
+      const form = document.getElementById('gameSearchForm');
+      const input = document.getElementById('gameSearchInput');
+      const clearBtn = document.getElementById('gameSearchClear');
+      const countEl = document.getElementById('gameSearchCount');
+      const soonCard = document.getElementById('soonCard');
+      const emptyEl = document.getElementById('gamesEmpty');
+      const resetBtn = document.getElementById('gamesResetBtn');
+      const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card:not(.soon)'));
+
+      function filterGames() {
+        const q = (input.value || '').trim().toLowerCase();
+        clearBtn.hidden = q.length === 0;
+        let visible = 0;
+        for (const card of cards) {
+          const hay = (card.textContent || '').toLowerCase();
+          const match = q === '' || hay.includes(q);
+          card.hidden = !match;
+          if (match) {
+            card.classList.add('in');
+            visible++;
+          }
+        }
+        if (soonCard) soonCard.hidden = q.length > 0;
+        if (emptyEl) emptyEl.hidden = visible > 0;
+        if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'game' : 'games'}`;
+      }
+
+      if (form) form.addEventListener('submit', (e) => e.preventDefault());
+      if (input) {
+        input.addEventListener('input', filterGames);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.isComposing) return;
+          if (e.key === 'Escape' && input.value) {
+            input.value = '';
+            filterGames();
+          }
+        });
+      }
+      if (clearBtn) clearBtn.addEventListener('click', () => { input.value = ''; filterGames(); input.focus(); });
+      if (resetBtn) resetBtn.addEventListener('click', () => { input.value = ''; filterGames(); input.focus(); });
+    })();
+
+    // Live Whub Telemetry (Abacus live counters + animated live updates)
     (function initLiveStats() {
       const NS = 'dertonware-whub-live';
       const BASE_EXECS = 181;
       const BASE_USERS = 250;
       const BASE_VISITORS = 845;
-      const elOnline = document.getElementById('statOnline');
-      const elExecs = document.getElementById('statExecs');
-      const elUsers = document.getElementById('statUsers');
-      const elVisitors = document.getElementById('statVisitors');
+      const els = {
+        online: document.getElementById('statOnline'),
+        execs: document.getElementById('statExecs'),
+        users: document.getElementById('statUsers'),
+        visitors: document.getElementById('statVisitors'),
+      };
+      const curVals = { online: null, execs: BASE_EXECS, users: BASE_USERS, visitors: BASE_VISITORS };
+      const animFrames = {};
+
+      function animateMetric(key, nextVal) {
+        const el = els[key];
+        if (!el) return;
+        const card = el.closest('.stat-card');
+        const prev = curVals[key];
+        if (prev === nextVal) return;
+
+        curVals[key] = nextVal;
+        if (animFrames[key]) cancelAnimationFrame(animFrames[key]);
+
+        if (reduced || prev === null) {
+          el.textContent = nextVal.toLocaleString();
+          return;
+        }
+
+        const start = performance.now();
+        const dur = 560;
+        const flashCls = key === 'online' ? 'updated-online' : 'updated';
+        if (card) card.classList.add(flashCls);
+        el.classList.add('bump');
+
+        function step(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = Math.round(prev + (nextVal - prev) * eased);
+          el.textContent = val.toLocaleString();
+          if (t < 1) {
+            animFrames[key] = requestAnimationFrame(step);
+          } else {
+            el.textContent = nextVal.toLocaleString();
+            setTimeout(() => {
+              el.classList.remove('bump');
+              if (card) card.classList.remove(flashCls);
+            }, 260);
+          }
+        }
+        animFrames[key] = requestAnimationFrame(step);
+      }
 
       async function getCount(key) {
         try {
-          const r = await fetch(`https://abacus.jasoncameron.dev/get/${NS}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+          const r = await fetch(`https://abacus.jasoncameron.dev/get/${NS}/${encodeURIComponent(key)}?_=${Date.now()}`, { cache: 'no-store' });
           if (!r.ok) return 0;
           const j = await r.json();
           return Number(j.value) || 0;
@@ -1113,39 +1329,48 @@
         try {
           if (!localStorage.getItem('whub_visited_v1')) {
             localStorage.setItem('whub_visited_v1', '1');
-            const r = await fetch(`https://abacus.jasoncameron.dev/hit/${NS}/visitors`);
+            const r = await fetch(`https://abacus.jasoncameron.dev/hit/${NS}/visitors?_=${Date.now()}`, { cache: 'no-store' });
             if (r.ok) {
               const j = await r.json();
-              if (elVisitors) elVisitors.textContent = (BASE_VISITORS + (Number(j.value) || 0)).toLocaleString();
+              animateMetric('visitors', BASE_VISITORS + (Number(j.value) || 0));
               return;
             }
           }
         } catch {}
         const v = await getCount('visitors');
-        if (elVisitors) elVisitors.textContent = (BASE_VISITORS + v).toLocaleString();
+        animateMetric('visitors', BASE_VISITORS + v);
       }
 
+      let inFlight = false;
       async function refreshLiveStats() {
-        const nowSec = Math.floor(Date.now() / 1000);
-        const curB = Math.floor(nowSec / 90);
-        const secInB = nowSec % 90;
-        const [execV, userV, onCur, onPrev, visV] = await Promise.all([
-          getCount('executions'),
-          getCount('users'),
-          getCount('online_' + curB),
-          getCount('online_' + (curB - 1)),
-          getCount('visitors'),
-        ]);
-        const onlineNow = (secInB < 50) ? Math.max(onCur, onPrev) : (onCur > 0 ? onCur : (secInB < 70 ? onPrev : 0));
-        if (elOnline) elOnline.textContent = onlineNow.toLocaleString();
-        if (elExecs) elExecs.textContent = (BASE_EXECS + execV).toLocaleString();
-        if (elUsers) elUsers.textContent = (BASE_USERS + userV).toLocaleString();
-        if (elVisitors) elVisitors.textContent = (BASE_VISITORS + visV).toLocaleString();
+        if (inFlight || document.hidden) return;
+        inFlight = true;
+        try {
+          const nowSec = Math.floor(Date.now() / 1000);
+          const curB = Math.floor(nowSec / 90);
+          const secInB = nowSec % 90;
+          const [execV, userV, onCur, onPrev, visV] = await Promise.all([
+            getCount('executions'),
+            getCount('users'),
+            getCount('online_' + curB),
+            getCount('online_' + (curB - 1)),
+            getCount('visitors'),
+          ]);
+          const onlineNow = (secInB < 50) ? Math.max(onCur, onPrev) : (onCur > 0 ? onCur : (secInB < 70 ? onPrev : 0));
+          animateMetric('online', onlineNow);
+          animateMetric('execs', BASE_EXECS + execV);
+          animateMetric('users', BASE_USERS + userV);
+          animateMetric('visitors', BASE_VISITORS + visV);
+        } finally {
+          inFlight = false;
+        }
       }
 
       registerVisit();
       refreshLiveStats();
-      setInterval(refreshLiveStats, 15000);
+      setInterval(refreshLiveStats, 4000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLiveStats(); });
+      window.addEventListener('focus', refreshLiveStats);
     })();
   </script>
 </body>
