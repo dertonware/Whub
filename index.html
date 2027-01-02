@@ -130,6 +130,9 @@
     .nav-links a:hover { color: var(--text); }
 
     .nav-tg {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -140,9 +143,44 @@
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 16px -4px rgba(255, 255, 255, 0.3);
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), background-color 0.2s ease, box-shadow 0.22s ease;
     }
-    .nav-tg:hover { transform: translateY(-1px); opacity: 0.92; }
+    .nav-tg > * { position: relative; z-index: 1; }
+    .nav-tg::after,
+    .btn-sm-white::after,
+    .btn-sm-dark::after,
+    .btn-ghost::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: 0;
+      width: 45%;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: translateX(-140%) skewX(-18deg);
+    }
+    .btn-sm-dark::after,
+    .btn-ghost::after {
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    }
+    @media (hover: hover) {
+      .nav-tg:hover { transform: translateY(-1px); background: #f0f0f5; box-shadow: 0 8px 24px -4px rgba(255, 255, 255, 0.45); }
+      .nav-tg:hover::after,
+      .btn-sm-white:hover::after,
+      .btn-sm-dark:hover::after,
+      .btn-ghost:hover::after { animation: whubCopySheenOnce 0.7s ease-out; }
+    }
+    .nav-tg:active,
+    .btn-sm-white:active,
+    .btn-sm-dark:active,
+    .btn-ghost:active { transform: translateY(0) scale(0.94); }
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-tg::after,
+      .btn-sm-white::after { animation: whubCopySheen 6s ease-in-out 2s infinite; }
+    }
     .nav-tg svg { width: 15px; height: 15px; }
 
     /* Container */
@@ -586,7 +624,21 @@
       white-space: nowrap;
     }
     .game-card[hidden] { display: none; }
+    .game-card.is-filtering-out {
+      opacity: 0 !important;
+      transform: scale(0.92) translateY(10px) !important;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .game-card.is-entering {
+      opacity: 0 !important;
+      transform: scale(0.92) translateY(14px) !important;
+      transition: none !important;
+    }
     .btn-ghost {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -598,12 +650,13 @@
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.22s ease;
     }
     .btn-ghost:hover {
       border-color: var(--line-strong);
-      background: rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.08);
       transform: translateY(-1px);
+      box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.16);
     }
 
     .scroll-hint {
@@ -786,6 +839,9 @@
       gap: 10px;
     }
     .btn-sm-white {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -799,25 +855,31 @@
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
-      transition: transform 0.18s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 16px -4px rgba(255, 255, 255, 0.34);
+      transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), background-color 0.2s ease, box-shadow 0.22s ease;
     }
-    .btn-sm-white:hover { transform: translateY(-1px); opacity: 0.9; }
+    .btn-sm-white > *,
+    .btn-sm-dark > * { position: relative; z-index: 1; }
+    .btn-sm-white:hover { transform: translateY(-1px); background: #f0f0f5; box-shadow: 0 8px 24px -4px rgba(255, 255, 255, 0.5); }
     .btn-sm-dark {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: transparent;
+      background: rgba(255,255,255,0.02);
       color: var(--text);
       font-family: var(--sans);
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.22s ease;
     }
-    .btn-sm-dark:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.05); }
+    .btn-sm-dark:hover { border-color: var(--line-strong); background: rgba(255,255,255,0.08); transform: translateY(-1px); box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.16); }
 
     /* Features strip */
     .feat-grid {
@@ -1426,6 +1488,48 @@
       const resetBtn = document.getElementById('gamesResetBtn');
       const cards = Array.from(document.querySelectorAll('#gamesGrid .game-card:not(.soon)'));
 
+      function setCardVisible(card, show, delayMs) {
+        if (card._filterTimer) {
+          clearTimeout(card._filterTimer);
+          card._filterTimer = null;
+        }
+        if (reduced) {
+          card.classList.remove('is-filtering-out', 'is-entering');
+          card.hidden = !show;
+          if (show) card.classList.add('in');
+          return;
+        }
+        if (show) {
+          const wasHidden = card.hidden || card.classList.contains('is-filtering-out');
+          card.classList.remove('is-filtering-out');
+          card.hidden = false;
+          card.classList.add('in');
+          if (wasHidden) {
+            card.classList.add('is-entering');
+            card.style.transitionDelay = '';
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                card.style.transitionDelay = delayMs ? `${delayMs}ms` : '';
+                card.classList.remove('is-entering');
+                card._filterTimer = setTimeout(() => {
+                  card.style.transitionDelay = '';
+                }, 420 + (delayMs || 0));
+              });
+            });
+          }
+        } else if (!card.hidden) {
+          card.style.transitionDelay = '';
+          card.classList.remove('is-entering');
+          card.classList.add('is-filtering-out');
+          card._filterTimer = setTimeout(() => {
+            if (card.classList.contains('is-filtering-out')) {
+              card.hidden = true;
+              card.classList.remove('is-filtering-out');
+            }
+          }, 210);
+        }
+      }
+
       function filterGames() {
         const q = (input.value || '').trim().toLowerCase();
         clearBtn.hidden = q.length === 0;
@@ -1433,13 +1537,10 @@
         for (const card of cards) {
           const hay = (card.textContent || '').toLowerCase();
           const match = q === '' || hay.includes(q);
-          card.hidden = !match;
-          if (match) {
-            card.classList.add('in');
-            visible++;
-          }
+          setCardVisible(card, match, match ? visible * 36 : 0);
+          if (match) visible++;
         }
-        if (soonCard) soonCard.hidden = q.length > 0;
+        if (soonCard) setCardVisible(soonCard, q.length === 0, visible * 36);
         if (emptyEl) emptyEl.hidden = visible > 0;
         if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'game' : 'games'}`;
       }
