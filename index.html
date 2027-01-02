@@ -1266,14 +1266,33 @@
       const BASE_EXECS = 181;
       const BASE_USERS = 250;
       const BASE_VISITORS = 845;
+      const CACHE_KEY = 'whub_stats_cache_v1';
       const els = {
         online: document.getElementById('statOnline'),
         execs: document.getElementById('statExecs'),
         users: document.getElementById('statUsers'),
         visitors: document.getElementById('statVisitors'),
       };
-      const curVals = { online: null, execs: BASE_EXECS, users: BASE_USERS, visitors: BASE_VISITORS };
+      const curVals = { online: null, execs: null, users: null, visitors: null };
       const animFrames = {};
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && typeof cached === 'object') {
+          for (const k of ['online', 'execs', 'users', 'visitors']) {
+            if (typeof cached[k] === 'number' && els[k]) {
+              curVals[k] = cached[k];
+              els[k].textContent = cached[k].toLocaleString();
+            }
+          }
+        }
+      } catch {}
+
+      function saveCache() {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(curVals));
+        } catch {}
+      }
 
       function animateMetric(key, nextVal) {
         const el = els[key];
@@ -1283,6 +1302,7 @@
         if (prev === nextVal) return;
 
         curVals[key] = nextVal;
+        saveCache();
         if (animFrames[key]) cancelAnimationFrame(animFrames[key]);
 
         if (reduced || prev === null) {
@@ -1368,7 +1388,7 @@
 
       registerVisit();
       refreshLiveStats();
-      setInterval(refreshLiveStats, 4000);
+      setInterval(refreshLiveStats, 3000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLiveStats(); });
       window.addEventListener('focus', refreshLiveStats);
     })();
