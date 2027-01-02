@@ -296,9 +296,9 @@
       margin-bottom: 10px;
     }
     .stats-strip {
-      width: min(1040px, 100%);
+      width: min(820px, 100%);
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       margin-top: 26px;
       margin-bottom: 14px;
@@ -840,9 +840,10 @@
       .nav { width: calc(100% - 24px); }
       .games-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
       .feat-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
+      .stats-strip { grid-template-columns: 1fr; }
       .wrap { inline-size: calc(100% - 24px); }
       .nav { width: calc(100% - 20px); padding: 8px 12px; }
       .nav-links { display: none; }
@@ -926,10 +927,6 @@
           <div class="stat-card" data-stat="users">
             <div class="stat-kicker"><span>Total Users</span></div>
             <div class="stat-val" id="statUsers">250</div>
-          </div>
-          <div class="stat-card" data-stat="visitors">
-            <div class="stat-kicker"><span>Visitors</span></div>
-            <div class="stat-val" id="statVisitors">845</div>
           </div>
         </div>
       </div>
@@ -1265,21 +1262,19 @@
       const NS = 'dertonware-whub-live';
       const BASE_EXECS = 181;
       const BASE_USERS = 250;
-      const BASE_VISITORS = 845;
       const CACHE_KEY = 'whub_stats_cache_v1';
       const els = {
         online: document.getElementById('statOnline'),
         execs: document.getElementById('statExecs'),
         users: document.getElementById('statUsers'),
-        visitors: document.getElementById('statVisitors'),
       };
-      const curVals = { online: null, execs: null, users: null, visitors: null };
+      const curVals = { online: null, execs: null, users: null };
       const animFrames = {};
 
       try {
         const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
         if (cached && typeof cached === 'object') {
-          for (const k of ['online', 'execs', 'users', 'visitors']) {
+          for (const k of ['online', 'execs', 'users']) {
             if (typeof cached[k] === 'number' && els[k]) {
               curVals[k] = cached[k];
               els[k].textContent = cached[k].toLocaleString();
@@ -1345,22 +1340,6 @@
         }
       }
 
-      async function registerVisit() {
-        try {
-          if (!localStorage.getItem('whub_visited_v1')) {
-            localStorage.setItem('whub_visited_v1', '1');
-            const r = await fetch(`https://abacus.jasoncameron.dev/hit/${NS}/visitors?_=${Date.now()}`, { cache: 'no-store' });
-            if (r.ok) {
-              const j = await r.json();
-              animateMetric('visitors', BASE_VISITORS + (Number(j.value) || 0));
-              return;
-            }
-          }
-        } catch {}
-        const v = await getCount('visitors');
-        animateMetric('visitors', BASE_VISITORS + v);
-      }
-
       let inFlight = false;
       async function refreshLiveStats() {
         if (inFlight || document.hidden) return;
@@ -1369,24 +1348,21 @@
           const nowSec = Math.floor(Date.now() / 1000);
           const curB = Math.floor(nowSec / 90);
           const secInB = nowSec % 90;
-          const [execV, userV, onCur, onPrev, visV] = await Promise.all([
+          const [execV, userV, onCur, onPrev] = await Promise.all([
             getCount('executions'),
             getCount('users'),
             getCount('online_' + curB),
             getCount('online_' + (curB - 1)),
-            getCount('visitors'),
           ]);
           const onlineNow = (secInB < 50) ? Math.max(onCur, onPrev) : (onCur > 0 ? onCur : (secInB < 70 ? onPrev : 0));
           animateMetric('online', onlineNow);
           animateMetric('execs', BASE_EXECS + execV);
           animateMetric('users', BASE_USERS + userV);
-          animateMetric('visitors', BASE_VISITORS + visV);
         } finally {
           inFlight = false;
         }
       }
 
-      registerVisit();
       refreshLiveStats();
       setInterval(refreshLiveStats, 3000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLiveStats(); });
